@@ -1,0 +1,13 @@
+{
+  "name": "pr-for-human",
+  "owner": {
+    "name": "Tizun71"
+  },
+  "plugins": [
+    {
+      "name": "pr-for-human",
+      "source": "./",
+      "description": "Write compact, visual, human-review-first pull request descriptions from local Git changes."
+    }
+  ]
+}

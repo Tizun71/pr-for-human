@@ -1,0 +1,11 @@
+{
+  "name": "pr-for-human",
+  "version": "1.0.0",
+  "description": "Write compact, visual, human-review-first pull request descriptions from local Git changes.",
+  "author": {
+    "name": "Tizun71"
+  },
+  "homepage": "https://github.com/Tizun71/pr-for-human",
+  "repository": "https://github.com/Tizun71/pr-for-human",
+  "keywords": ["pull-request", "pr", "code-review", "git", "skill"]
+}

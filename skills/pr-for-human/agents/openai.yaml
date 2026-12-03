@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR for Human"
+  short_description: "Write compact, visual, human-review-first PR descriptions"
+  default_prompt: "Use $pr-for-human to draft a PR description for the current branch from local Git changes: a behavior diff panel, a changed-file tree panel, and a short factual paragraph. Do not push or publish."
