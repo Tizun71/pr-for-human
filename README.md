@@ -1,4 +1,13 @@
-# pr-for-human
+<p align="center">
+  <img src="assets/mascot.png" alt="PR for Human mascot: an owl in glasses holding a card with green plus lines, red minus lines, and a folder tree" width="200">
+</p>
+
+<h1 align="center">pr-for-human</h1>
+
+<p align="center">
+  <a href="https://skills.sh/Tizun71/pr-for-human"><img src="https://skills.sh/b/Tizun71/pr-for-human" alt="skills.sh"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+</p>
 
 An [Agent Skill](https://agentskills.io) that writes pull request descriptions for humans: a reviewer understands the change in 30 seconds.
 
@@ -34,6 +43,21 @@ No router, chart library, or new dependencies.
 The skill works local-first. It drafts only; it never pushes or publishes unless you ask.
 
 ## Install
+
+### Any agent (skills CLI)
+
+Install with the [skills](https://skills.sh) CLI. It works with Claude Code, Codex, Cursor, OpenCode, and other agents. It needs Node.js 22.20 or later.
+
+```bash
+npx skills add Tizun71/pr-for-human
+```
+
+Useful options:
+
+```bash
+npx skills add Tizun71/pr-for-human -g                 # install for all your projects
+npx skills add Tizun71/pr-for-human -a claude-code     # install for one agent only
+```
 
 ### Claude Code (plugin)
 
@@ -101,6 +125,7 @@ The helper runs only `git diff --name-status --find-renames BASE...HEAD`. It doe
 ## Repository layout
 
 ```text
+assets/mascot.png            # README mascot
 .claude-plugin/
 ├── plugin.json              # Claude Code plugin manifest
 └── marketplace.json         # Claude Code marketplace entry
