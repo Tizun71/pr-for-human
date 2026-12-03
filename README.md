@@ -15,7 +15,8 @@ Instead of a long template, the skill produces a compact visual summary:
 
 1. a **behavior diff panel** — old structure as `-` lines, new structure as `+` lines;
 2. a **changed-file tree panel** — real paths with their status;
-3. **one short paragraph** — constraints, compatibility, dependencies, or tests.
+3. **one short paragraph** — constraints, compatibility, dependencies, or tests;
+4. a **Before / After screenshot table** — only when the change is visible in the UI.
 
 ````markdown
 ## Summary
@@ -39,6 +40,8 @@ Instead of a long template, the skill produces a compact visual summary:
 
 No router, chart library, or new dependencies.
 ````
+
+For UI changes, the skill adds a screenshot table. It uses images you supply, captures them itself if you allow it to run the app (the "before" shot comes from a separate `git worktree` of the base branch), or leaves placeholders for you to drop images into in the GitHub PR editor.
 
 The skill works local-first. It drafts only; it never pushes or publishes unless you ask.
 
@@ -133,6 +136,7 @@ skills/pr-for-human/
 ├── SKILL.md                 # skill instructions
 ├── agents/openai.yaml       # Codex UI metadata
 ├── references/pr-template.md
+├── references/ui-before-after.md  # UI screenshot rules
 └── scripts/changed_files_tree.py
 ```
 
