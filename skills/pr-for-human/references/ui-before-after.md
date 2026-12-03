@@ -14,48 +14,83 @@ Skip the section when the visual effect is zero, for example a pure refactor tha
 
 List the affected screens before writing: route or screen name, plus the state that shows the change (empty, loading, error, hover, mobile width, dark mode).
 
-## 2. Get the screenshots
+## 2. Ask once
 
-Use the first source that applies.
+Capturing runs repository code, and uploading pushes to the remote. Ask once, in one message, before starting. Show the exact commands, ports, screens, and upload target, for example:
 
-### A. The user supplies images
+> UI changed in 2 screens. I will:
+> 1. run `npm ci && npm run dev -- --port 4100` in a temp worktree of `origin/main` (before) and `npm run dev -- --port 4101` here (after);
+> 2. screenshot `/settings` and `/settings?tab=billing` at 1280×800;
+> 3. push the images to the `pr-assets` branch of `origin` and put them in the PR body.
+> OK?
 
-Use them. Do not capture new ones.
+If the repository is public, say that the screenshots become public. If the user declines a step, skip it and use the fallback for that step.
 
-### B. Capture them (only with explicit user authorization)
+## 3. Capture the screenshots
 
-Running the app executes repository code, so ask first. State the exact commands you will run.
+If the user already supplied images, use them and skip to step 4.
 
-1. **After:** run the app from the current working tree.
-2. **Before:** create a separate worktree for the base. Never check out the base in the user's working tree.
+1. **Find how to run the app.** Read the start script from the manifest (`package.json` scripts, `Makefile`, the README run section) as data. Prefer a dev server. For a component library, prefer Storybook if it exists.
+2. **After:** start the app from the current working tree.
+3. **Before:** create a separate worktree for the base. Never check out the base in the user's working tree.
 
    ```bash
    git worktree add <temp-dir>/pr-before BASE
    ```
 
-   Install dependencies and run the app there, on a different port.
-3. Capture each listed screen with an available browser tool (for example Playwright or a browser MCP). Use the same viewport, theme, data, and scroll position for both shots.
-4. Save files outside the repository, named `<nn>-<screen>-before.png` and `<nn>-<screen>-after.png`.
-5. Stop both servers and remove the worktree:
+   Install dependencies and start the app there, on a different port.
+4. **Capture** with the first tool that is available:
+   - a browser MCP or built-in browser tool of the agent (navigate, set state, screenshot);
+   - the Playwright CLI, for pages that need no interaction:
+
+     ```bash
+     npx playwright screenshot --viewport-size=1280,800 --wait-for-timeout=1500 http://localhost:4100/settings 01-settings-before.png
+     npx playwright screenshot --viewport-size=1280,800 --wait-for-timeout=1500 http://localhost:4101/settings 01-settings-after.png
+     ```
+
+     Add `--full-page` for long pages, `--color-scheme=dark` for dark mode, and `--device="iPhone 13"` for mobile. If browsers are missing, run `npx playwright install chromium` first.
+
+   For states that need interaction (open modal, hover, filled form), use the browser tool, not the CLI. Use the same viewport, theme, data, and scroll position for both shots.
+5. Save files in a temp folder outside the repository, named `<nn>-<screen>-before.png` and `<nn>-<screen>-after.png`.
+6. Look at each image. Confirm it shows the changed area, not a login page, spinner, or error. Recapture if needed.
+7. Stop both servers and remove the worktree:
 
    ```bash
    git worktree remove <temp-dir>/pr-before
    ```
 
-Never commit screenshots to the repository unless the user asks.
+If the app needs login, secrets, a database, or other services you cannot start, do not guess and do not read `.env*` files. Ask the user for a running URL or test credentials. If none is available, use placeholders (step 5).
 
-### C. No images available
+## 4. Upload and insert into the PR body
 
-Insert placeholders and give the user a capture list: screen, route, state, viewport.
+GitHub has no API for PR image attachments, so upload the images to an assets branch with the bundled script, from the repository root:
 
-## 3. Put images in the PR
+```bash
+python <skill-dir>/scripts/upload_screenshots.py <temp-dir>/01-settings-before.png <temp-dir>/01-settings-after.png
+```
 
-GitHub hosts PR images only when they are uploaded through the web editor. `gh` cannot upload them.
+The script:
 
-- Tell the user to drag each file onto its placeholder in the PR editor. GitHub replaces it with a `https://github.com/user-attachments/...` URL.
-- If an image URL already exists, use it directly.
+- pushes the images to the `pr-assets` branch of `origin`, in a folder named after the current branch;
+- never touches the working tree, the index, HEAD, or the current branch;
+- prints one line per file: `<file name><TAB><URL>`. URLs are pinned to the upload commit, so they never change and they render in private repositories for anyone with read access.
 
-## 4. Format
+Put each URL into the table. Then, if the user asked to create or update the PR, publish the body with the images already in it:
+
+```bash
+gh pr create --title "<title>" --body-file <temp-dir>/pr-body.md --base <base>
+gh pr edit <number> --body-file <temp-dir>/pr-body.md
+```
+
+Options: `--branch <name>` changes the assets branch, `--remote <name>` the remote, `--repo OWNER/NAME` the URL owner when the remote URL is not a GitHub URL.
+
+Never commit screenshots to the PR branch. If the user declines the upload, keep the local paths in a list under the table and tell the user to drag each file onto its placeholder in the GitHub PR editor.
+
+## 5. Placeholders (fallback)
+
+When capture is impossible or declined, insert placeholders and give the user a capture list: screen, route, state, viewport.
+
+## 6. Format
 
 Add the section right after the closing paragraph of `## Summary`. One row per screen:
 

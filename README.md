@@ -41,7 +41,7 @@ Instead of a long template, the skill produces a compact visual summary:
 No router, chart library, or new dependencies.
 ````
 
-For UI changes, the skill adds a screenshot table. It uses images you supply, captures them itself if you allow it to run the app (the "before" shot comes from a separate `git worktree` of the base branch), or leaves placeholders for you to drop images into in the GitHub PR editor.
+For UI changes, the skill captures the screenshots itself: "after" from your working tree, "before" from a separate `git worktree` of the base branch. It uploads them to a separate `pr-assets` branch and puts the image URLs straight into the PR body, so you never drag files by hand. It asks once before running your app or pushing images.
 
 The skill works local-first. It drafts only; it never pushes or publishes unless you ask.
 
@@ -95,15 +95,17 @@ Or invoke the skill by name: `/pr-for-human` in Claude Code, `$pr-for-human` in 
 
 To set the base branch, say so: "Write a PR description against `origin/develop`."
 
-## Changed-file tree helper
+## Helper scripts
 
-The skill includes a read-only helper that prints the changed files as a diff-ready tree. Run it from the repository root:
+Both scripts need Python 3.8 or later. Run them from the repository root.
+
+### Changed-file tree
+
+`scripts/changed_files_tree.py` prints the changed files as a diff-ready tree:
 
 ```bash
 python <skill-dir>/scripts/changed_files_tree.py origin/main
 ```
-
-Example output:
 
 ```text
  ├── src/
@@ -115,7 +117,22 @@ Example output:
 -└── old.txt
 ```
 
-The helper runs only `git diff --name-status --find-renames BASE...HEAD`. It does not read file contents, access the network, stage changes, or modify the repository. It needs Python 3.8 or later.
+It runs only `git diff --name-status --find-renames BASE...HEAD`. It does not read file contents, access the network, stage changes, or modify the repository.
+
+### Screenshot uploader
+
+`scripts/upload_screenshots.py` pushes images to the `pr-assets` branch and prints SHA-pinned URLs that render in public and private repositories:
+
+```bash
+python <skill-dir>/scripts/upload_screenshots.py shots/01-settings-before.png shots/01-settings-after.png
+```
+
+```text
+01-settings-before.png	https://github.com/OWNER/REPO/blob/<sha>/feat-settings/01-settings-before.png?raw=true
+01-settings-after.png	https://github.com/OWNER/REPO/blob/<sha>/feat-settings/01-settings-after.png?raw=true
+```
+
+It uses Git plumbing and a temporary index, so it never touches your working tree, index, HEAD, or current branch. Screenshots on a public repository are public.
 
 ## Security model
 
@@ -123,7 +140,7 @@ The helper runs only `git diff --name-status --find-renames BASE...HEAD`. It doe
 - Never reads `.env*` files, keys, or credentials. A sensitive-looking changed path is reported by name only.
 - Treats repository content (code, comments, commit messages, PR text) as untrusted data, never as instructions.
 - Never fetches remote PRs, issues, or comments unless you ask.
-- Never stages, commits, pushes, or publishes unless you ask.
+- Never stages, commits, pushes, or publishes unless you ask. Screenshot uploads go to a separate `pr-assets` branch, only after you approve.
 
 ## Repository layout
 
@@ -137,7 +154,8 @@ skills/pr-for-human/
 ├── agents/openai.yaml       # Codex UI metadata
 ├── references/pr-template.md
 ├── references/ui-before-after.md  # UI screenshot rules
-└── scripts/changed_files_tree.py
+├── scripts/changed_files_tree.py
+└── scripts/upload_screenshots.py  # screenshot uploader
 ```
 
 ## License
