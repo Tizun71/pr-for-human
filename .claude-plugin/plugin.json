@@ -7,5 +7,6 @@
   },
   "homepage": "https://github.com/Tizun71/pr-for-human",
   "repository": "https://github.com/Tizun71/pr-for-human",
+  "license": "MIT",
   "keywords": ["pull-request", "pr", "code-review", "git", "skill"]
 }

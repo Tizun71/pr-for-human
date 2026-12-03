@@ -110,3 +110,7 @@ skills/pr-for-human/
 ├── references/pr-template.md
 └── scripts/changed_files_tree.py
 ```
+
+## License
+
+[MIT](LICENSE)

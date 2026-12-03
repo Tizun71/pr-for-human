@@ -1,5 +1,6 @@
 ---
 name: pr-for-human
+license: MIT
 description: Writes compact, visual, human-review-first pull request descriptions from local Git changes, using GitHub diff panels for the behavior change and the changed-file tree plus a short factual paragraph. Use when the user asks to prepare, write, summarize, visualize, or create a pull request, PR description, or PR body for the current branch. Produces a draft only; never pushes or publishes unless explicitly asked.
 ---
 
